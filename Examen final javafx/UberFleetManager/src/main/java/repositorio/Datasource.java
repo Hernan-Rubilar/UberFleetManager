@@ -1,4 +1,4 @@
-package Repository;
+package repositorio;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -9,7 +9,7 @@ public class Datasource {
 
     public Datasource() {
         try {
-            String url = "jdbc:mysql://:3306/base_datosjdbc:mysql://:3306/base_datos_examen_examen";
+            String url = "jdbc:mysql://:3306/base_datos_examen";
             String user  = "root";
             String password = "";
             connection = DriverManager.getConnection(url, user, password);
