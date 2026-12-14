@@ -13,8 +13,9 @@ public class Datasource {
             String user  = "root";
             String password = "";
             connection = DriverManager.getConnection(url, user, password);
+            System.out.println("Conectado correctamente a MySQL");
         }catch(SQLException ex){
-            System.out.println(ex.getMessage());
+            System.out.println("ERROR EN" + ex.getMessage());
         }
     }
     public Connection getConnection() {
