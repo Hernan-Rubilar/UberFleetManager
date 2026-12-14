@@ -57,6 +57,9 @@ public class MainApp extends Application {
 
         Button btnAvanzarEstado = new Button("Avanzar Estado Seleccionado");
 
+        Button btnEliminar = new Button("Eliminar Seleccionado");
+        btnEliminar.setStyle("-fx-background-color: #C62828; -fx-text-fill: white; -fx-font-weight: bold;");
+
         TableView<Viaje> tabla = new TableView<>(flotaService.getListaViajes());
 
         TableColumn<Viaje, String> colCod = new TableColumn<>("Código");
@@ -121,13 +124,47 @@ public class MainApp extends Application {
         btnAvanzarEstado.setOnAction(e -> {
             Viaje seleccionado = tabla.getSelectionModel().getSelectedItem();
             if (seleccionado != null) {
-                seleccionado.avanzarEstado();
-                tabla.refresh();
+                try {
+                    seleccionado.avanzarEstado();
+                    boolean actualizado = flotaService.actualizarViaje(seleccionado);
+                    if (actualizado) {
+                        tabla.refresh();
+                        mostrarAlerta(Alert.AlertType.INFORMATION, "Estado actualizado",
+                                "Nuevo estado: " + seleccionado.getEstado());
+                    } else {
+                        mostrarAlerta(Alert.AlertType.WARNING, "Sin cambios",
+                                "No se pudo actualizar el viaje en la base de datos.");
+                    }
+                } catch (Exception ex) {
+                    mostrarAlerta(Alert.AlertType.ERROR, "Error en BD",
+                            "No se pudo guardar el estado en MySQL: " + ex.getMessage());
+                }
             } else {
                 mostrarAlerta(Alert.AlertType.WARNING, "Atención", "Selecciona un viaje de la tabla primero.");
             }
         });
-
+        btnEliminar.setOnAction(e -> {
+            Viaje seleccionado = tabla.getSelectionModel().getSelectedItem();
+            if (seleccionado != null) {
+                try {
+                    String codigo = seleccionado.getCodigoViaje();
+                    boolean eliminado = flotaService.eliminarViaje(codigo);
+                    if (eliminado) {
+                        tabla.refresh();
+                        mostrarAlerta(Alert.AlertType.INFORMATION, "Eliminado",
+                                "Viaje " + codigo + " eliminado correctamente.");
+                    } else {
+                        mostrarAlerta(Alert.AlertType.WARNING, "Sin cambios",
+                                "No se encontró el viaje en la base de datos.");
+                    }
+                } catch (Exception ex) {
+                    mostrarAlerta(Alert.AlertType.ERROR, "Error en BD",
+                            "No se pudo eliminar el viaje en MySQL: " + ex.getMessage());
+                }
+            } else {
+                mostrarAlerta(Alert.AlertType.WARNING, "Atención", "Selecciona un viaje de la tabla primero.");
+            }
+        });
         GridPane grid = new GridPane();
         grid.setHgap(10);
         grid.setVgap(8);
@@ -137,7 +174,7 @@ public class MainApp extends Application {
         grid.addRow(3, chkAire, new Label("Cant. Maletas:"), txtMaletas);
         grid.addRow(4, chkPortaequipaje, new Label("Sillas Infantiles:"), txtSillas);
 
-        HBox botones = new HBox(10, btnRegistrar, btnAvanzarEstado);
+        HBox botones = new HBox(10, btnRegistrar, btnAvanzarEstado,btnEliminar);
         VBox root = new VBox(15, new Label("UberFleet Manager - Gestión de Flota"), grid, botones, tabla);
         root.setPadding(new Insets(15));
 

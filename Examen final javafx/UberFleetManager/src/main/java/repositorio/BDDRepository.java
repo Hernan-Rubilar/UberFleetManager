@@ -164,4 +164,50 @@ public class BDDRepository {
             return false;
         }
     }
+    public List<Viaje> findAllViajes() throws SQLException {
+        List<Viaje> lista = new ArrayList<>();
+
+        String query = "select *\n" +
+                "from viaje\n" +
+                "left join conductor\n" +
+                "on viaje.rut_conductor=conductor.rut\n" +
+                "order by viaje.codigo_viaje";
+
+        PreparedStatement st = con.prepareStatement(query);
+        ResultSet rs = st.executeQuery();
+
+        while (rs.next()) {
+            Conductor conductor = new Conductor(
+                    rs.getString("rut"),
+                    rs.getString("nombre"),
+                    rs.getString("telefono"),
+                    rs.getString("licencia_conducir"),
+                    rs.getDouble("calificacion_promedio"));
+
+            String codigo = rs.getString("codigo_viaje");
+            double distancia = rs.getDouble("distancia_km");
+            int pasajeros = rs.getInt("capacidad_pasajeros");
+            double tarifa = rs.getDouble("tarifa_base_km");
+            String tipo = rs.getString("tipo");
+
+            Viaje viaje = null;
+
+            if ("Auto".equalsIgnoreCase(tipo)) {
+                viaje = new Auto(
+                        codigo, distancia, pasajeros, tarifa, conductor,
+                        rs.getString("aire_acondicionado"), rs.getInt("cantidad_maletas"));
+            } else if ("Van".equalsIgnoreCase(tipo)) {
+                viaje = new Van(
+                        codigo, distancia, pasajeros, tarifa, conductor,
+                        rs.getString("portaequipaje"), rs.getInt("silla_infantil"));
+            }
+
+            if (viaje != null) {
+                viaje.setEstado(EstadoViaje.valueOf(rs.getString("estado")));
+                conductor.agregarViaje(viaje);
+                lista.add(viaje);
+            }
+        }
+        return lista;
+    }
 }
