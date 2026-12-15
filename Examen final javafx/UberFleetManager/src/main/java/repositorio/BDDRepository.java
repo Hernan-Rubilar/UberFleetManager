@@ -46,9 +46,16 @@ public class BDDRepository {
         int row = st.executeUpdate();
         return row > 0;
     }
+    public boolean deleteConductor(String rut) throws SQLException {
+        String query = "delete from conductor where rut=?";
+        PreparedStatement st = con.prepareStatement(query);
+        st.setString(1, rut);
+        int row = st.executeUpdate();
+        return row > 0;
+    }
     public boolean addViaje(Viaje nuevo) throws SQLException {
-        String query = "insert into viaje (codigo_viaje, tipo, distancia_km, capacidad_pasajeros, tarifa_base_km, estado, rut_conductor, aire_acondicionado, cantidad_maletas, portaequipaje, silla_infantil)\n" +
-                "values(?,?,?,?,?,?,?,?,?,?,?)";
+        String query = "insert into viaje (codigo_viaje, tipo, distancia_km, capacidad_pasajeros, tarifa_base_km, estado, rut_conductor, aire_acondicionado, cantidad_maletas, portaequipaje, silla_infantil, incluye_casco_extra, cilindrada)\n" +
+                "values(?,?,?,?,?,?,?,?,?,?,?,?,?)";
         PreparedStatement st = con.prepareStatement(query);
         st.setString(1, nuevo.getCodigoViaje());
         st.setString(2, nuevo.getTipoVehiculo());
@@ -62,6 +69,8 @@ public class BDDRepository {
         st.setNull(9, Types.INTEGER);
         st.setNull(10, Types.VARCHAR);
         st.setNull(11, Types.INTEGER);
+        st.setNull(12, Types.BOOLEAN);
+        st.setNull(13, Types.INTEGER);
 
         if (nuevo.getTipoVehiculo().equalsIgnoreCase("Auto")) {
             Auto auto = (Auto) nuevo;
@@ -71,6 +80,11 @@ public class BDDRepository {
             Van van = (Van) nuevo;
             st.setString(10, van.getPortaequipaje());
             st.setInt(11, van.getSillaInfantil());
+        } else if (nuevo.getTipoVehiculo().startsWith("Moto")) {
+            Moto moto=(Moto) nuevo;
+            st.setBoolean(12, moto.isIncluyeCascoExtra());
+            st.setInt(13, moto.getCilindrada());
+
         }
 
         int row = st.executeUpdate();
@@ -118,6 +132,9 @@ public class BDDRepository {
             } else if (tipo.equalsIgnoreCase("Van")) {
                 buscado = new Van(
                         codigo, distancia, pasajeros, tarifa, conductor, rs.getString("portaequipaje"), rs.getInt("silla_infantil"));
+            } else if(tipo.equalsIgnoreCase("Moto")) {
+                buscado = new Moto(
+                        codigo,distancia,tarifa,conductor, rs.getBoolean("incluye_Casco_Extra"), rs.getInt("cilindrada"));
             }
             if (buscado != null) {
                 buscado.setEstado(EstadoViaje.valueOf(rs.getString("estado")));
@@ -131,10 +148,9 @@ public class BDDRepository {
 
         if (buscado != null) {
             String query = "update viaje\n" +
-                    "set tipo=?,distancia_km=?,capacidad_pasajeros=?,tarifa_base_km=?,estado=?,rut_conductor=?,aire_acondicionado=?,cantidad_maletas=?,portaequipaje=?,silla_infantil=?\n" +
+                    "set tipo=?,distancia_km=?,capacidad_pasajeros=?,tarifa_base_km=?,estado=?,rut_conductor=?,aire_acondicionado=?,cantidad_maletas=?,portaequipaje=?,silla_infantil=?,incluye_casco_extra=?,cilindrada=?\n" +
                     "where codigo_viaje=?";
             PreparedStatement st = con.prepareStatement(query);
-
             st.setString(1, nuevo.getTipoVehiculo());
             st.setDouble(2, nuevo.getDistanciaKm());
             st.setInt(3, nuevo.getCapacidadPasajeros());
@@ -146,7 +162,10 @@ public class BDDRepository {
             st.setNull(8, Types.INTEGER);
             st.setNull(9, Types.VARCHAR);
             st.setNull(10, Types.INTEGER);
-            st.setString(11, nuevo.getCodigoViaje());
+
+            st.setNull(11, Types.BOOLEAN);
+            st.setNull(12, Types.INTEGER);
+            st.setString(13, nuevo.getCodigoViaje());
 
             if ("Auto".equalsIgnoreCase(nuevo.getTipoVehiculo())) {
                 Auto auto = (Auto) nuevo;
@@ -156,6 +175,10 @@ public class BDDRepository {
                 Van van = (Van) nuevo;
                 st.setString(9, van.getPortaequipaje());
                 st.setInt(10, van.getSillaInfantil());
+            } else if (nuevo.getTipoVehiculo().startsWith("Moto")) {
+                Moto moto = (Moto) nuevo;
+                st.setBoolean(11, moto.isIncluyeCascoExtra());
+                st.setInt(12, moto.getCilindrada());
             }
 
             int row = st.executeUpdate();
@@ -200,8 +223,11 @@ public class BDDRepository {
                 viaje = new Van(
                         codigo, distancia, pasajeros, tarifa, conductor,
                         rs.getString("portaequipaje"), rs.getInt("silla_infantil"));
+            } else if ("Moto".equalsIgnoreCase(tipo)) {
+                viaje = new Moto(
+                        codigo, distancia, tarifa, conductor,
+                        rs.getBoolean("incluye_casco_extra"), rs.getInt("cilindrada"));
             }
-
             if (viaje != null) {
                 viaje.setEstado(EstadoViaje.valueOf(rs.getString("estado")));
                 conductor.agregarViaje(viaje);
