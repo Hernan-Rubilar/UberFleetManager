@@ -216,7 +216,7 @@ public class MainApp extends Application {
 
     private void abrirCrudConductores(ComboBox<Conductor> cmbConductorPrincipal) {
         Stage stage = new Stage();
-        stage.setTitle("Gestión de Conductores (CRUD)");
+        stage.setTitle("Gestión de Conductores");
 
         TextField txtRut = new TextField();
         txtRut.setPromptText("Ej: 12345678-9 (sin puntos)");
